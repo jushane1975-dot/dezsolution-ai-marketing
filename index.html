@@ -1,0 +1,1316 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>AI Marketing Office: 3D Isometric Live Demo (Bear Den Command Center)</title>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Nunito:wght@600;700;800&family=Sora:wght@600;700&display=swap">
+<style>
+  /* Light Rose & Berry Daylight Design Tokens */
+  :root {
+    --bg: #fff5f8;
+    --card: #ffffff;
+    --card-2: #fff9fb;
+    --border: #f3c6d8;
+    --tx: #4a152e;
+    --mu: #8a4f6b;
+    --berry: #e11d63;
+    --rose: #f472b6;
+    --gold: #f59e0b;
+    --cv-bg: #ffe9f1;
+    --shadow: 0 10px 28px rgba(225, 29, 99, 0.08);
+    box-sizing: border-box;
+    padding-top: env(safe-area-inset-top, 0px);
+    padding-bottom: env(safe-area-inset-bottom, 0px);
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    background: var(--bg);
+    color: var(--tx);
+    font: 600 14.5px/1.5 'Nunito', system-ui, -apple-system, sans-serif;
+  }
+  .wrap {
+    max-width: 1120px;
+    margin: 0 auto;
+    padding: 16px 18px 36px;
+  }
+
+  /* Header */
+  header {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 14px;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 16px;
+  }
+  .brand-head {
+    display: flex;
+    gap: 12px;
+    align-items: center;
+  }
+  .logo {
+    width: 52px;
+    height: 52px;
+    border-radius: 16px;
+    background: linear-gradient(135deg, var(--berry), var(--rose));
+    color: #fff;
+    font-size: 28px;
+    display: grid;
+    place-items: center;
+    box-shadow: 0 6px 16px rgba(225, 29, 99, 0.22);
+    flex-shrink: 0;
+  }
+  h1 {
+    font-family: 'Sora', 'Nunito', sans-serif;
+    font-size: clamp(18px, 2.5vw, 23px);
+    line-height: 1.2;
+    margin: 0;
+    font-weight: 700;
+    letter-spacing: -0.015em;
+    color: var(--tx);
+  }
+  .sub {
+    margin: 3px 0 0;
+    font-size: 13px;
+    color: var(--mu);
+  }
+  .live-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    background: var(--berry);
+    color: #fff;
+    font-weight: 800;
+    font-size: 12px;
+    letter-spacing: 0.04em;
+    padding: 9px 16px;
+    border-radius: 999px;
+    box-shadow: 0 4px 14px rgba(225, 29, 99, 0.28);
+    animation: pulseLive 1.6s infinite ease-in-out;
+  }
+  .live-badge i {
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: #fff;
+  }
+  @keyframes pulseLive {
+    50% { opacity: 0.78; transform: scale(0.98); }
+  }
+
+  /* 2-Column Responsive Layout */
+  .grid {
+    display: grid;
+    grid-template-columns: minmax(0, 1.55fr) minmax(290px, 1fr);
+    gap: 16px;
+    align-items: start;
+  }
+  @media (max-width: 880px) {
+    .grid {
+      grid-template-columns: 1fr;
+    }
+  }
+
+  .card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    padding: 15px;
+    box-shadow: var(--shadow);
+  }
+  .stack {
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+  }
+
+  /* Controls & Buttons */
+  button {
+    font: inherit;
+    font-weight: 800;
+    border: 0;
+    border-radius: 10px;
+    cursor: pointer;
+    transition: transform 0.12s ease, opacity 0.15s ease, background-color 0.2s ease, border-color 0.2s ease;
+  }
+  button:active { transform: scale(0.98); }
+  button:focus-visible, input:focus-visible, textarea:focus-visible {
+    outline: 3px solid var(--rose);
+    outline-offset: 2px;
+  }
+  .btn-primary {
+    background: linear-gradient(135deg, var(--berry), var(--rose));
+    color: #fff;
+    padding: 10px 16px;
+    box-shadow: 0 4px 12px rgba(225, 29, 99, 0.22);
+  }
+  .btn-secondary {
+    background: var(--card-2);
+    color: var(--tx);
+    border: 1px solid var(--border);
+    padding: 9px 13px;
+  }
+  .btn-secondary:hover {
+    border-color: var(--berry);
+  }
+  .btn-approve {
+    background: #be123c;
+    color: #fff;
+    padding: 10px 16px;
+    animation: pulseLive 1.1s infinite;
+  }
+  .btn-sm {
+    padding: 6px 11px;
+    font-size: 12px;
+    border-radius: 8px;
+  }
+
+  .ctrl-row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    align-items: center;
+    margin-bottom: 10px;
+  }
+  .hint {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 12.5px;
+    color: var(--mu);
+    background: var(--card-2);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 8px 12px;
+    margin-bottom: 10px;
+  }
+  .hint i {
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: var(--berry);
+    flex-shrink: 0;
+  }
+
+  /* Canvas */
+  canvas {
+    width: 100%;
+    height: auto;
+    display: block;
+    border-radius: 12px;
+    background: var(--cv-bg);
+    border: 1px solid var(--border);
+    touch-action: manipulation;
+    cursor: pointer;
+  }
+
+  /* Agent Feed Ticker */
+  .ticker {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin-top: 10px;
+    padding: 9px 12px;
+    border-radius: 10px;
+    background: var(--card-2);
+    border: 1px solid var(--border);
+    font-size: 13px;
+    overflow: hidden;
+  }
+  .ticker b {
+    background: var(--berry);
+    color: #fff;
+    font-size: 11px;
+    letter-spacing: 0.04em;
+    padding: 3px 8px;
+    border-radius: 6px;
+    white-space: nowrap;
+  }
+  .ticker span {
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    color: var(--tx);
+  }
+
+  /* Inspector */
+  .chip {
+    display: inline-block;
+    font-size: 11.5px;
+    font-weight: 800;
+    color: var(--berry);
+    border: 1px solid var(--rose);
+    background: #fff0f5;
+    border-radius: 999px;
+    padding: 3px 10px;
+  }
+  .inspector-head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+  }
+  h2 {
+    font-family: 'Sora', 'Nunito', sans-serif;
+    font-size: 17px;
+    margin: 8px 0 4px;
+    color: var(--tx);
+  }
+  h3 {
+    font-family: 'Sora', 'Nunito', sans-serif;
+    font-size: 14px;
+    margin: 0 0 8px;
+    color: var(--tx);
+  }
+  .desc {
+    margin: 0 0 10px;
+    color: var(--mu);
+    font-size: 13.5px;
+  }
+  .bar {
+    height: 9px;
+    border-radius: 999px;
+    background: #fce7f0;
+    overflow: hidden;
+  }
+  .bar > div {
+    height: 100%;
+    width: 0;
+    background: linear-gradient(90deg, var(--berry), var(--rose), var(--gold));
+    transition: width 0.1s linear;
+  }
+  .progress-meta {
+    display: flex;
+    justify-content: space-between;
+    font-size: 12px;
+    color: var(--mu);
+    margin: 5px 0 12px;
+  }
+  label.field-label {
+    display: block;
+    font-size: 11.5px;
+    font-weight: 800;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    color: var(--mu);
+    margin: 10px 0 5px;
+  }
+  input[type="text"], textarea {
+    width: 100%;
+    font: inherit;
+    font-size: 13.5px;
+    color: var(--tx);
+    background: var(--card-2);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 9px 11px;
+  }
+  textarea {
+    resize: vertical;
+    min-height: 68px;
+  }
+  .output-box {
+    margin-top: 10px;
+    padding: 12px;
+    border-left: 4px solid var(--berry);
+    background: #fff5f8;
+    border-radius: 8px;
+    font-size: 13.5px;
+    white-space: pre-wrap;
+    min-height: 44px;
+    color: var(--tx);
+  }
+  .output-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-top: 8px;
+  }
+
+  /* Sidebar Brand Tabs & Counters */
+  .tabs {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 7px;
+  }
+  .tab {
+    padding: 9px 8px;
+    font-size: 12.5px;
+    background: var(--card-2);
+    color: var(--tx);
+    border: 1px solid var(--border);
+    text-align: center;
+  }
+  .tab.on {
+    background: linear-gradient(135deg, var(--berry), var(--rose));
+    color: #fff;
+    border-color: transparent;
+    box-shadow: 0 4px 12px rgba(225, 29, 99, 0.22);
+  }
+  .stats {
+    display: grid;
+    grid-template-columns: repeat(5, 1fr);
+    gap: 6px;
+  }
+  .stat {
+    background: var(--card-2);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 9px 4px;
+    text-align: center;
+  }
+  .stat b {
+    display: block;
+    font-family: 'Sora', sans-serif;
+    font-size: 18px;
+    color: var(--berry);
+    line-height: 1.2;
+  }
+  .stat span {
+    font-size: 10.5px;
+    color: var(--mu);
+    line-height: 1.2;
+  }
+  .auto-row {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 13px;
+    color: var(--mu);
+    margin-top: 6px;
+  }
+
+  /* Activity Feed */
+  ul.feed-list {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    max-height: 220px;
+    overflow-y: auto;
+  }
+  ul.feed-list li {
+    padding: 8px 0;
+    border-top: 1px solid var(--border);
+    font-size: 12.5px;
+    line-height: 1.4;
+    color: var(--tx);
+  }
+  ul.feed-list li:first-child { border-top: 0; padding-top: 2px; }
+  ul.feed-list small {
+    color: var(--mu);
+    margin-right: 6px;
+    font-weight: 700;
+  }
+
+  /* Approved Queue */
+  .queue-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    margin-bottom: 8px;
+  }
+  .queue-list {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    max-height: 240px;
+    overflow-y: auto;
+  }
+  .queue-item {
+    background: var(--card-2);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 10px;
+    font-size: 12.5px;
+  }
+  .queue-item strong {
+    display: block;
+    color: var(--berry);
+    margin-bottom: 4px;
+  }
+  .queue-item p {
+    margin: 0 0 6px;
+    color: var(--tx);
+    white-space: pre-wrap;
+  }
+  .queue-empty {
+    font-size: 12.5px;
+    color: var(--mu);
+    margin: 4px 0;
+  }
+
+  /* Toast */
+  .toast {
+    position: fixed;
+    left: 50%;
+    bottom: calc(18px + env(safe-area-inset-bottom, 0px));
+    transform: translate(-50%, 28px);
+    background: var(--berry);
+    color: #fff;
+    padding: 11px 18px;
+    border-radius: 12px;
+    font-weight: 800;
+    font-size: 13px;
+    max-width: 92vw;
+    opacity: 0;
+    pointer-events: none;
+    transition: transform 0.25s ease, opacity 0.25s ease;
+    box-shadow: 0 10px 28px rgba(74, 21, 46, 0.22);
+    z-index: 50;
+  }
+  .toast.on {
+    opacity: 1;
+    transform: translate(-50%, 0);
+  }
+  .note {
+    font-size: 12px;
+    color: var(--mu);
+    margin: 8px 2px 0;
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div class="brand-head">
+      <div class="logo" aria-hidden="true">🐻</div>
+      <div>
+        <h1><span id="hdrBrand">JS House Painting Service</span> AI Marketing Office</h1>
+        <p class="sub">7-Step Content Loop • Human-in-the-Loop Command Center</p>
+      </div>
+    </div>
+    <div class="live-badge"><i></i>LIVE NOW</div>
+  </header>
+
+  <div class="grid">
+    <!-- Left Column: 3D Isometric Office Canvas + Ticker + Inspector -->
+    <div class="stack">
+      <section class="card">
+        <div class="ctrl-row">
+          <button class="btn-primary" id="sprintBtn">Run 7-Day Sprint</button>
+          <button class="btn-secondary" id="pauseBtn">Pause Walk</button>
+          <label class="auto-row" style="margin:0 0 0 auto;">
+            <input type="checkbox" id="autoAppr" checked>
+            Auto-approve for demo
+          </label>
+        </div>
+
+        <div class="hint"><i></i>Click any workstation or bear to inspect details &amp; generate output</div>
+
+        <canvas id="cv" width="800" height="500" role="img" aria-label="Light airy Rose and Berry 3D isometric office for JS House Painting Service with 7 bear workstations and a slow-walking courier bear"></canvas>
+
+        <div class="ticker">
+          <b>AGENT FEED</b>
+          <span id="tickerText">[01 Research] Booting Bear Den marketing team…</span>
+        </div>
+        <p class="note">Self-contained live demo. Links stay ready in the pinned comment box to keep main captions clean.</p>
+      </section>
+
+      <!-- Step Inspector Card -->
+      <section class="card">
+        <div class="inspector-head">
+          <span class="chip" id="stepChip">Step 01 Research</span>
+          <span id="stepStatus" style="font-size:12px;color:var(--mu);">Working</span>
+        </div>
+        <h2 id="agentName">Scout · Lead &amp; niche researcher</h2>
+        <p class="desc" id="agentDesc">Finds businesses, hooks, and content topics worth talking about using public information.</p>
+
+        <div class="bar"><div id="progBar"></div></div>
+        <div class="progress-meta">
+          <span id="progLabel">Working: 0%</span>
+          <span id="sprintLabel">Normal pace</span>
+        </div>
+
+        <label class="field-label" for="topicInput">Campaign Topic / Offer Input</label>
+        <input type="text" id="topicInput" placeholder="e.g., Free site inspection & repaint estimate">
+
+        <div class="ctrl-row" style="margin-top:10px;margin-bottom:4px;">
+          <button class="btn-primary" id="genBtn">⚡ Generate Output</button>
+          <button class="btn-approve" id="approveBtn" hidden>Approve in Telegram (demo)</button>
+        </div>
+
+        <label class="field-label" for="draftBox">Approval Draft (Editable before approving)</label>
+        <textarea id="draftBox" placeholder="Draft content ready for review…"></textarea>
+
+        <label class="field-label" for="pinBox">Pinned Comment (Links &amp; contact details stay here)</label>
+        <textarea id="pinBox" style="min-height:52px;" placeholder="Pinned comment link or contact note…"></textarea>
+
+        <div class="output-box" id="outputBox" aria-live="polite">Click "Generate Output" to see the typewriter output for this station.</div>
+        <div class="output-actions">
+          <button class="btn-secondary btn-sm" id="copyOutBtn">Copy Output</button>
+          <button class="btn-secondary btn-sm" id="copyPinBtn">Copy Pinned Comment</button>
+        </div>
+      </section>
+    </div>
+
+    <!-- Right Column: Sidebar -->
+    <aside class="stack">
+      <!-- Brand Switcher -->
+      <section class="card">
+        <h3>Brand Portfolio</h3>
+        <div class="tabs" role="group" aria-label="Choose a brand">
+          <button class="tab on" data-b="0">JS House Painting</button>
+          <button class="tab" data-b="1">GHL VA Agency</button>
+          <button class="tab" data-b="2">Glow &amp; Style PH</button>
+          <button class="tab" data-b="3">PlayNest / Digital</button>
+        </div>
+        <label class="field-label" for="bizInput">Business Name (updates header &amp; 3D wall sign live)</label>
+        <input type="text" id="bizInput" value="JS House Painting Service">
+      </section>
+
+      <!-- 5 Live Counters -->
+      <section class="card">
+        <h3>Live Counters</h3>
+        <div class="stats">
+          <div class="stat"><b id="c0">0</b><span>Leads found</span></div>
+          <div class="stat"><b id="c1">0</b><span>Drafts</span></div>
+          <div class="stat"><b id="c2">0</b><span>Approved</span></div>
+          <div class="stat"><b id="c3">0</b><span>Scheduled</span></div>
+          <div class="stat"><b id="c4">0</b><span>Reports</span></div>
+        </div>
+      </section>
+
+      <!-- Activity Feed -->
+      <section class="card">
+        <h3>Activity Log</h3>
+        <ul class="feed-list" id="feedList"></ul>
+      </section>
+
+      <!-- Approved Queue -->
+      <section class="card">
+        <div class="queue-head">
+          <h3 style="margin:0;">Approved Queue</h3>
+          <button class="btn-secondary btn-sm" id="csvBtn">Export CSV</button>
+        </div>
+        <div class="queue-list" id="queueList">
+          <p class="queue-empty">No approved items yet for this brand. Approve at Step 05 to add items here.</p>
+        </div>
+      </section>
+    </aside>
+  </div>
+</div>
+
+<div class="toast" id="toast" role="status"></div>
+
+<script>
+(() => {
+  const $ = (s) => document.querySelector(s);
+  const cv = $('#cv');
+  const cx = cv.getContext('2d');
+  const W = 800;
+  const H = 500;
+  const dpr = Math.min(window.devicePixelRatio || 1, 2);
+  cv.width = W * dpr;
+  cv.height = H * dpr;
+
+  // Isometric projection helpers
+  const OX = 400;
+  const OY = 152;
+  const TW = 68;
+  const TH = 34;
+  const iso = (x, y, z = 0) => [OX + (x - y) * TW / 2, OY + (x + y) * TH / 2 - z];
+  const poly = (pts, fill, stroke) => {
+    cx.beginPath();
+    pts.forEach((p, i) => (i ? cx.lineTo(p[0], p[1]) : cx.moveTo(p[0], p[1])));
+    cx.closePath();
+    cx.fillStyle = fill;
+    cx.fill();
+    if (stroke) {
+      cx.strokeStyle = stroke;
+      cx.lineWidth = 1;
+      cx.stroke();
+    }
+  };
+  const box = (x, y, w, d, h, z, topC, frontC, sideC) => {
+    poly([iso(x, y + d, z), iso(x + w, y + d, z), iso(x + w, y + d, z + h), iso(x, y + d, z + h)], frontC);
+    poly([iso(x + w, y, z), iso(x + w, y + d, z), iso(x + w, y + d, z + h), iso(x + w, y, z + h)], sideC);
+    poly([iso(x, y, z + h), iso(x + w, y, z + h), iso(x + w, y + d, z + h), iso(x, y + d, z + h)], topC);
+  };
+
+  // 7 Workstations
+  const STATIONS = [
+    { k: '01 Research', n: 'Scout', r: 'Lead & niche researcher', d: 'Finds local businesses, pain points, and high-intent content topics using public data.', c: '#f472b6' },
+    { k: '02 Script', n: 'Quill', r: 'Hook & script writer', d: 'Writes engaging English/Taglish hooks, post captions, and short video scripts.', c: '#e11d63' },
+    { k: '03 Design', n: 'Palette', r: 'Graphic designer', d: 'Turns each concept into a Rose & Berry graphic or carousel brief.', c: '#fb7185' },
+    { k: '04 Video', n: 'Reel', r: 'Short video editor', d: 'Plans crisp 15-30s Reels from raw clips and voiceovers.', c: '#ec4899' },
+    { k: '05 Approval Gate', n: 'Gatekeeper', r: 'Human-in-the-loop checkpoint', d: 'Holds every draft until you approve it. Nothing publishes automatically.', c: '#be123c' },
+    { k: '06 Publish', n: 'Poster', r: 'Scheduler & publisher', d: 'Schedules approved posts and keeps links neatly in the pinned comment.', c: '#f9a8d4' },
+    { k: '07 Report', n: 'Tally', r: 'Performance analyst', d: 'Tracks inquiries, clicks, and top-performing posts for the weekly report.', c: '#f59e0b' }
+  ];
+
+  // Floor coordinates
+  const POS = [
+    [0.8, 0.9],  // 01 Research
+    [3.0, 0.9],  // 02 Script
+    [5.2, 0.9],  // 03 Design
+    [5.2, 3.1],  // 04 Video
+    [3.0, 3.1],  // 05 Approval Gate
+    [0.8, 3.1],  // 06 Publish
+    [3.0, 5.1]   // 07 Report
+  ];
+
+  // 4 Brands (Index 0 defaults to JS House Painting Service)
+  const BRANDS = [
+    {
+      name: 'JS House Painting Service',
+      topic: 'Free site inspection & repaint estimate',
+      pin: 'Pinned comment link: Free site inspection & repaint inquiry details',
+      bubbles: [
+        'Finding local leads…',
+        'Taglish hook draft…',
+        'Before/after card…',
+        'Cutting 15s Reel…',
+        'Awaiting approval!',
+        'Scheduling GBP post…',
+        'Reading weekly stats…'
+      ],
+      outputs: [
+        '[01 Research] Found 5 public business & homeowner leads plus top repaint and exterior refresh pain points.',
+        '[02 Script] Hook: “Kupas o luma na ba ang pintura ng bahay niyo? Libre ang site inspection at malinaw na estimate!”',
+        '[03 Design] Brief: Before/after repaint split graphic in bright Rose & Berry accents with clean headline hierarchy.',
+        '[04 Video] 15s Reel plan: 0-3s before shot, 3-10s smooth brush/roller detail, 10-15s finished reveal + Taglish voiceover.',
+        '[05 Approval Gate] 1 post draft and 3 intro replies are ready for your review. Links stay in the pinned comment.',
+        '[06 Publish] Scheduled to Google Business Profile & Facebook Page with clean caption and pinned comment ready.',
+        '[07 Report] Weekly summary: top-performing posts, inquiry counts, and best angles to repeat next week.'
+      ]
+    },
+    {
+      name: 'GHL VA Agency',
+      topic: 'AI Missed-Call Text-Back & Lead Automation',
+      pin: 'Pinned comment link: Free GBP & GHL automation audit details',
+      bubbles: [
+        'Auditing local GBPs…',
+        'Writing demo copy…',
+        'Carousel slides…',
+        'Screen-record Reel…',
+        'Awaiting approval!',
+        'Scheduling LinkedIn…',
+        'Tracking pipeline…'
+      ],
+      outputs: [
+        '[01 Research] Identified 5 local service businesses with incomplete Google Business Profiles and slow missed-call follow-up.',
+        '[02 Script] Hook: “Nawawalan ka ba ng leads dahil sa missed calls? Ganito ito inaayos gamit ang automated text-back.”',
+        '[03 Design] Brief: 5-slide carousel “5 GBP & GHL Fixes That Turn Missed Calls Into Booked Jobs.”',
+        '[04 Video] 20s screen-recording plan showing an instant missed-call SMS workflow with clear Taglish captions.',
+        '[05 Approval Gate] 1 carousel draft and 3 free-audit outreach messages are waiting for your OK.',
+        '[06 Publish] Queued for LinkedIn and Facebook Page with CTA directing viewers to the pinned comment.',
+        '[07 Report] Weekly summary: booked discovery calls, audit replies, and highest-saving carousel topic.'
+      ]
+    },
+    {
+      name: 'Glow & Style PH',
+      topic: 'Everyday beauty, OOTD, home & tech finds',
+      pin: 'https://glow-and-style-ph.pages.dev/',
+      bubbles: [
+        'Spotting PH trends…',
+        'Catchy Taglish hook…',
+        'Flatlay graphic…',
+        'Quick haul Reel…',
+        'Awaiting approval!',
+        'Pinning store link…',
+        'Checking clicks…'
+      ],
+      outputs: [
+        '[01 Research] Highlighted 5 trending everyday beauty, OOTD, home, and desk-tech finds with high repeat buyer interest.',
+        '[02 Script] Hook: “Sulit na everyday find para mas neat, fresh, at convenient ang daily routine mo—silipin mo ito!”',
+        '[03 Design] Brief: Soft blush Rose & Berry product collage highlighting 3 key everyday benefits.',
+        '[04 Video] 15s showcase Reel: quick unboxing, close-up texture/use shot, and clean text overlay.',
+        '[05 Approval Gate] 1 product showcase draft is waiting for your approval before posting.',
+        '[06 Publish] Caption kept clean; storefront link queued exclusively for the pinned comment.',
+        '[07 Report] Weekly summary: outbound clicks, saves, and top-performing product category.'
+      ]
+    },
+    {
+      name: 'PlayNest / Digital Products',
+      topic: 'Screen-free printable bundle & Dream Big storybook',
+      pin: 'https://playnest-bundle.vercel.app/ & https://jushane1975-dot.github.io/dream-big-storybook/',
+      bubbles: [
+        'Parenting topics…',
+        'Warm parent hook…',
+        'Activity preview…',
+        'Storybook clip…',
+        'Awaiting approval!',
+        'Pinning bundle links…',
+        'Reviewing shares…'
+      ],
+      outputs: [
+        '[01 Research] Gathered 5 screen-free bonding and early-learning activity angles parents love saving and sharing.',
+        '[02 Script] Hook: “Gusto mo bang bawasan ang screen time ni baby nang hindi siya nabobore? Subukan itong PlayNest bundle!”',
+        '[03 Design] Brief: Bright printable activity sheet preview paired with “Dream Big, Little Boy!” storybook teaser.',
+        '[04 Video] 20s gentle montage flipping through printable pages and storybook spreads with warm voiceover.',
+        '[05 Approval Gate] 1 parent-friendly post draft is waiting for your OK in Telegram.',
+        '[06 Publish] Scheduled with clean story-led caption; both bundle links placed in the pinned comment.',
+        '[07 Report] Weekly summary: post shares, parent inquiries, and top-saved printable theme.'
+      ]
+    }
+  ];
+
+  // Separate state per brand
+  const brandState = BRANDS.map((b) => ({
+    name: b.name,
+    topic: b.topic,
+    pin: b.pin,
+    draft: b.outputs[1],
+    counts: [0, 0, 0, 0, 0],
+    cur: 0,
+    sel: 0,
+    pinSel: false,
+    feed: [
+      { time: nowTime(), agent: 'System', text: `Initialized ${b.name} daylight Bear Den.` }
+    ],
+    queue: []
+  }));
+
+  let B = 0;
+  let phase = 'work'; // 'work' | 'wait' | 'walk'
+  let paused = false;
+  let T = 0;
+  let ts = 0;
+  let speed = 1;
+  let sprintDaysLeft = 0;
+  let sprintDayDone = 0;
+  let lastNow = performance.now();
+  let toastTimer = null;
+  let typeTimer = null;
+
+  const WALK_DURATION = 2.8;
+  const WORK_DURATION = 3.6;
+
+  function nowTime() {
+    return new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+  }
+
+  function showToast(msg) {
+    const el = $('#toast');
+    el.textContent = msg;
+    el.classList.add('on');
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(() => el.classList.remove('on'), 2600);
+  }
+
+  function copyText(text, label) {
+    const ta = document.createElement('textarea');
+    ta.value = text;
+    ta.style.position = 'fixed';
+    ta.style.opacity = '0';
+    document.body.appendChild(ta);
+    ta.select();
+    try {
+      document.execCommand('copy');
+      showToast(label + ' copied!');
+    } catch {
+      showToast('Unable to copy automatically.');
+    }
+    document.body.removeChild(ta);
+  }
+
+  function S() {
+    return brandState[B];
+  }
+
+  function addLog(agent, text) {
+    const s = S();
+    s.feed.unshift({ time: nowTime(), agent, text });
+    if (s.feed.length > 25) s.feed.pop();
+    renderFeed();
+  }
+
+  function renderFeed() {
+    const ul = $('#feedList');
+    ul.innerHTML = '';
+    S().feed.slice(0, 10).forEach((item) => {
+      const li = document.createElement('li');
+      const sm = document.createElement('small');
+      sm.textContent = item.time;
+      const b = document.createElement('b');
+      b.textContent = item.agent + ' ';
+      li.append(sm, b, document.createTextNode(item.text));
+      ul.appendChild(li);
+    });
+  }
+
+  function renderCounters() {
+    S().counts.forEach((v, i) => {
+      $('#c' + i).textContent = v;
+    });
+  }
+
+  function renderQueue() {
+    const wrap = $('#queueList');
+    wrap.innerHTML = '';
+    const q = S().queue;
+    if (!q.length) {
+      const p = document.createElement('p');
+      p.className = 'queue-empty';
+      p.textContent = 'No approved items yet for this brand. Approve at Step 05 to add items here.';
+      wrap.appendChild(p);
+      return;
+    }
+    q.forEach((item, idx) => {
+      const div = document.createElement('div');
+      div.className = 'queue-item';
+      const st = document.createElement('strong');
+      st.textContent = `${item.step} • ${item.time}`;
+      const p = document.createElement('p');
+      p.textContent = item.draft;
+      const btn = document.createElement('button');
+      btn.className = 'btn-secondary btn-sm';
+      btn.textContent = 'Copy';
+      btn.onclick = () => copyText(`${item.draft}\n\nPinned comment: ${item.pin}`, `Approved item #${idx + 1}`);
+      div.append(st, p, btn);
+      wrap.appendChild(div);
+    });
+  }
+
+  function renderInspector() {
+    const s = S();
+    const st = STATIONS[s.sel];
+    $('#stepChip').textContent = 'Step ' + st.k;
+    $('#agentName').textContent = `${st.n} · ${st.r}`;
+    $('#agentDesc').textContent = st.d;
+    $('#hdrBrand').textContent = s.name;
+    $('#bizInput').value = s.name;
+    $('#topicInput').value = s.topic;
+    $('#pinBox').value = s.pin;
+    $('#draftBox').value = s.draft;
+    $('#approveBtn').hidden = !(phase === 'wait' && s.cur === 4);
+  }
+
+  function beginStep(logActivity = true) {
+    const s = S();
+    phase = 'work';
+    ts = T;
+    if (!s.pinSel) s.sel = s.cur;
+    const bubble = BRANDS[B].bubbles[s.cur];
+    $('#tickerText').textContent = `[${STATIONS[s.cur].k}] ${bubble}`;
+    if (logActivity) {
+      addLog(STATIONS[s.cur].n, bubble);
+      if (s.cur === 0) s.counts[0] += 3 + Math.floor(Math.random() * 3);
+      if (s.cur === 1) s.counts[1] += 1;
+      if (s.cur === 5) s.counts[3] += 1;
+      if (s.cur === 6) s.counts[4] += 1;
+      renderCounters();
+    }
+    s.draft = BRANDS[B].outputs[s.cur];
+    renderInspector();
+  }
+
+  function approveNow() {
+    const s = S();
+    if (phase !== 'wait') return;
+    s.counts[2] += 1;
+    const approvedDraft = $('#draftBox').value.trim() || s.draft;
+    const approvedPin = $('#pinBox').value.trim() || s.pin;
+    s.queue.unshift({
+      step: STATIONS[s.cur].k,
+      time: nowTime(),
+      draft: approvedDraft,
+      pin: approvedPin
+    });
+    renderCounters();
+    renderQueue();
+    addLog('Gatekeeper', 'Approved draft and queued for publishing.');
+    showToast('Approved! Added to Approved Queue.');
+    $('#approveBtn').hidden = true;
+    phase = 'walk';
+    ts = T;
+  }
+
+  function typewriterOutput(text) {
+    const boxEl = $('#outputBox');
+    boxEl.textContent = '';
+    clearInterval(typeTimer);
+    let i = 0;
+    typeTimer = setInterval(() => {
+      boxEl.textContent = text.slice(0, i += 3);
+      if (i >= text.length) clearInterval(typeTimer);
+    }, 15);
+  }
+
+  // Events
+  $('#approveBtn').onclick = approveNow;
+
+  $('#genBtn').onclick = () => {
+    const s = S();
+    s.topic = $('#topicInput').value.trim() || BRANDS[B].topic;
+    const base = BRANDS[B].outputs[s.sel];
+    const generated = `${base}\n\nCampaign topic: ${s.topic}\nPinned comment: ${s.pin}`;
+    s.draft = base;
+    $('#draftBox').value = base;
+    typewriterOutput(generated);
+    addLog(STATIONS[s.sel].n, `Generated output for "${s.topic}".`);
+  };
+
+  $('#copyOutBtn').onclick = () => {
+    const text = $('#outputBox').textContent.trim();
+    if (!text) return showToast('Generate an output first.');
+    copyText(text, 'Output');
+  };
+
+  $('#copyPinBtn').onclick = () => {
+    const text = $('#pinBox').value.trim();
+    if (!text) return showToast('No pinned comment to copy.');
+    copyText(text, 'Pinned comment');
+  };
+
+  $('#bizInput').addEventListener('input', (e) => {
+    S().name = e.target.value.trim() || BRANDS[B].name;
+    $('#hdrBrand').textContent = S().name;
+  });
+
+  $('#topicInput').addEventListener('input', (e) => { S().topic = e.target.value; });
+  $('#pinBox').addEventListener('input', (e) => { S().pin = e.target.value; });
+  $('#draftBox').addEventListener('input', (e) => { S().draft = e.target.value; });
+
+  $('#pauseBtn').onclick = () => {
+    paused = !paused;
+    $('#pauseBtn').textContent = paused ? 'Resume Walk' : 'Pause Walk';
+    showToast(paused ? 'Office animation paused.' : 'Office animation resumed.');
+  };
+
+  $('#sprintBtn').onclick = () => {
+    if (sprintDaysLeft > 0) return;
+    sprintDaysLeft = 7;
+    sprintDayDone = 0;
+    speed = 2.6;
+    S().cur = 0;
+    S().pinSel = false;
+    $('#sprintBtn').textContent = 'Sprint running: day 1 of 7';
+    $('#sprintLabel').textContent = 'Sprint day 1/7';
+    beginStep(true);
+    showToast('Started 7-Day Sprint for ' + S().name + '!');
+  };
+
+  $('#csvBtn').onclick = () => {
+    const q = S().queue;
+    if (!q.length) return showToast('Approve at least 1 item before exporting CSV.');
+    const rows = [['Brand', 'Step', 'Time', 'Approved Draft', 'Pinned Comment']];
+    q.forEach((it) => rows.push([S().name, it.step, it.time, it.draft, it.pin]));
+    const csv = rows.map((r) => r.map((v) => `"${String(v).replace(/"/g, '""')}"`).join(',')).join('\n');
+    const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = S().name.toLowerCase().replace(/[^a-z0-9]+/g, '-') + '-approved-queue.csv';
+    document.body.appendChild(a);
+    a.click();
+    document.body.removeChild(a);
+    URL.revokeObjectURL(url);
+    showToast('Exported Approved Queue to CSV!');
+  };
+
+  document.querySelectorAll('.tab').forEach((btn) => {
+    btn.onclick = () => {
+      const next = +btn.dataset.b;
+      if (next === B) return;
+      B = next;
+      document.querySelectorAll('.tab').forEach((x) => x.classList.toggle('on', x === btn));
+      phase = 'work';
+      ts = T;
+      renderCounters();
+      renderFeed();
+      renderQueue();
+      renderInspector();
+      $('#tickerText').textContent = `[${STATIONS[S().cur].k}] ${BRANDS[B].bubbles[S().cur]}`;
+      $('#outputBox').textContent = 'Click "Generate Output" to see the typewriter output for this station.';
+      showToast('Switched to ' + S().name);
+    };
+  });
+
+  cv.addEventListener('click', (e) => {
+    const rect = cv.getBoundingClientRect();
+    const mx = (e.clientX - rect.left) * W / rect.width;
+    const my = (e.clientY - rect.top) * H / rect.height;
+    let best = -1;
+    let bestDist = 66;
+    POS.forEach((p, i) => {
+      const q = iso(p[0] + 0.75, p[1] + 0.25, 28);
+      const d = Math.hypot(q[0] - mx, q[1] - my);
+      if (d < bestDist) {
+        bestDist = d;
+        best = i;
+      }
+    });
+    if (best >= 0) {
+      const s = S();
+      s.pinSel = !(best === s.sel && s.pinSel);
+      s.sel = s.pinSel ? best : s.cur;
+      s.draft = BRANDS[B].outputs[s.sel];
+      renderInspector();
+      showToast(`Inspecting ${STATIONS[s.sel].k} — ${STATIONS[s.sel].n}`);
+    }
+  });
+
+  // Bear renderer (m=0 idle, m=1 working, m=2 slow walk)
+  function drawBear(px, py, shirtColor, t, mode) {
+    cx.fillStyle = 'rgba(74, 21, 46, 0.14)';
+    cx.beginPath();
+    cx.ellipse(px, py + 15, 16, 5.5, 0, 0, Math.PI * 2);
+    cx.fill();
+
+    const stride = mode === 2 ? Math.sin(t * 4.5) * 3.5 : 0;
+    if (mode === 2) {
+      cx.fillStyle = '#9d4d6d';
+      cx.beginPath();
+      cx.ellipse(px - 5, py + 13 + stride * 0.4, 5, 3.2, 0, 0, Math.PI * 2);
+      cx.ellipse(px + 5, py + 13 - stride * 0.4, 5, 3.2, 0, 0, Math.PI * 2);
+      cx.fill();
+    }
+
+    cx.fillStyle = shirtColor;
+    cx.beginPath();
+    cx.roundRect(px - 12, py - 21, 24, 34, 9);
+    cx.fill();
+
+    cx.fillStyle = 'rgba(255, 255, 255, 0.45)';
+    cx.beginPath();
+    cx.ellipse(px, py - 5, 7, 9, 0, 0, Math.PI * 2);
+    cx.fill();
+
+    cx.fillStyle = '#c47b96';
+    cx.beginPath();
+    cx.arc(px - 9, py - 41, 5.2, 0, Math.PI * 2);
+    cx.arc(px + 9, py - 41, 5.2, 0, Math.PI * 2);
+    cx.arc(px, py - 32, 12.2, 0, Math.PI * 2);
+    cx.fill();
+
+    cx.fillStyle = '#ffe0ec';
+    cx.beginPath();
+    cx.arc(px - 9, py - 41, 2.4, 0, Math.PI * 2);
+    cx.arc(px + 9, py - 41, 2.4, 0, Math.PI * 2);
+    cx.fill();
+
+    cx.fillStyle = '#fff9fb';
+    cx.beginPath();
+    cx.ellipse(px, py - 28.5, 6.2, 4.6, 0, 0, Math.PI * 2);
+    cx.fill();
+
+    cx.fillStyle = '#4a152e';
+    cx.beginPath();
+    cx.arc(px, py - 30.5, 1.9, 0, Math.PI * 2);
+    cx.arc(px - 4.6, py - 35.5, 1.5, 0, Math.PI * 2);
+    cx.arc(px + 4.6, py - 35.5, 1.5, 0, Math.PI * 2);
+    cx.fill();
+
+    if (mode === 1) {
+      const k = Math.sin(t * 7) * 2.5;
+      cx.fillStyle = '#c47b96';
+      cx.beginPath();
+      cx.arc(px - 11, py - 2 + k, 3.4, 0, Math.PI * 2);
+      cx.arc(px + 11, py - 2 - k, 3.4, 0, Math.PI * 2);
+      cx.fill();
+    }
+  }
+
+  function drawPlant(x, y) {
+    box(x, y, 0.45, 0.45, 16, 0, '#ffe0ec', '#f472b6', '#e11d63');
+    const q = iso(x + 0.22, y + 0.22, 24);
+    cx.fillStyle = '#34d399';
+    cx.beginPath();
+    cx.arc(q[0], q[1], 10, 0, Math.PI * 2);
+    cx.arc(q[0] - 6, q[1] + 3, 7, 0, Math.PI * 2);
+    cx.arc(q[0] + 6, q[1] + 3, 7, 0, Math.PI * 2);
+    cx.fill();
+  }
+
+  function drawScene(t) {
+    const s = S();
+    cx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    cx.clearRect(0, 0, W, H);
+
+    // Light pastel rose walls
+    poly([iso(0, 0), iso(7.2, 0), iso(7.2, 0, 120), iso(0, 0, 120)], '#ffd6e5');
+    poly([iso(0, 0), iso(0, 7.2), iso(0, 7.2, 120), iso(0, 0, 120)], '#fcc2d7');
+
+    // Warm rose windows
+    [[1.1, 3.1], [4.1, 6.1]].forEach(([a, b]) => {
+      poly([iso(a, 0, 52), iso(b, 0, 52), iso(b, 0, 102), iso(a, 0, 102)], '#fff5c0', '#f9a8d4');
+      poly([iso(0, a, 52), iso(0, b, 52), iso(0, b, 102), iso(0, a, 102)], '#fff5c0', '#f472b6');
+    });
+
+    // Soft cream/blush checkerboard floor tiles
+    for (let x = 0; x < 7; x++) {
+      for (let y = 0; y < 7; y++) {
+        poly(
+          [iso(x, y), iso(x + 1, y), iso(x + 1, y + 1), iso(x, y + 1)],
+          (x + y) % 2 ? '#fff0f5' : '#ffe0ec'
+        );
+      }
+    }
+
+    // Soft central carpet runner
+    poly([iso(2.6, 0.3, 0.5), iso(4.9, 0.3, 0.5), iso(4.9, 6.7, 0.5), iso(2.6, 6.7, 0.5)], 'rgba(244, 114, 182, 0.16)');
+
+    // Berry floor edge trim
+    poly([iso(0, 6.9), iso(7, 6.9), iso(7, 7.08), iso(0, 7.08)], '#e11d63');
+    poly([iso(6.9, 0), iso(7.08, 0), iso(7.08, 7.08), iso(6.9, 7.08)], '#f472b6');
+
+    // 3D wall sign
+    cx.save();
+    const sg = iso(0.9, 0, 108);
+    cx.transform(1, 0.5, 0, 1, sg[0], sg[1]);
+    cx.fillStyle = '#4a152e';
+    cx.font = '800 13px Sora, Nunito, sans-serif';
+    cx.fillText(`${s.name} • LIVE NOW`, 0, 0);
+    cx.restore();
+
+    drawPlant(0.15, 0.15);
+    drawPlant(6.35, 0.15);
+    drawPlant(0.15, 6.2);
+
+    // 7 Workstations + Bear Agents
+    STATIONS.forEach((st, i) => {
+      const [x, y] = POS[i];
+      const active = i === s.cur && phase !== 'walk';
+      const bp = iso(x + 0.75, y - 0.16, 22);
+      const bob = Math.sin(t * 2.5 + i) * (active ? 2 : 0.9);
+
+      if (s.sel === i) {
+        const ring = iso(x + 0.75, y + 0.45, 1);
+        cx.strokeStyle = '#e11d63';
+        cx.lineWidth = 2.5;
+        cx.beginPath();
+        cx.ellipse(ring[0], ring[1] + 5, 58, 25, 0, 0, Math.PI * 2);
+        cx.stroke();
+      }
+
+      drawBear(bp[0], bp[1] + bob, st.c, t, active ? 1 : 0);
+
+      box(x, y, 1.5, 0.9, 20, 0, '#ffffff', '#ffd6e5', '#f472b6');
+      box(x + 0.55, y + 0.15, 0.42, 0.12, 16, 20, '#8a4f6b', '#4a152e', active ? st.c : '#fcc2d7');
+
+      if (i === 4) {
+        box(x - 0.12, y - 0.15, 0.14, 0.14, 68, 0, '#f9a8d4', '#e11d63', '#be123c');
+        box(x + 1.48, y - 0.15, 0.14, 0.14, 68, 0, '#f9a8d4', '#e11d63', '#be123c');
+        box(x - 0.12, y - 0.15, 1.74, 0.14, 9, 64, '#ffcce0', '#e11d63', '#be123c');
+      }
+
+      cx.fillStyle = '#4a152e';
+      cx.font = '800 11px Nunito, sans-serif';
+      cx.textAlign = 'center';
+      const lbl = iso(x + 0.75, y + 1.65, 0);
+      cx.fillText(st.k, lbl[0], lbl[1]);
+      cx.textAlign = 'left';
+
+      if (active) {
+        const msg = BRANDS[B].bubbles[i];
+        cx.font = '800 11.5px Nunito, sans-serif';
+        const bw = cx.measureText(msg).width + 20;
+        const bx = bp[0] - bw / 2;
+        const by = bp[1] - 84;
+        cx.fillStyle = '#ffffff';
+        cx.strokeStyle = '#f3c6d8';
+        cx.lineWidth = 1.5;
+        cx.beginPath();
+        cx.roundRect(bx, by, bw, 22, 8);
+        cx.fill();
+        cx.stroke();
+        cx.fillStyle = '#4a152e';
+        cx.fillText(msg, bx + 10, by + 15);
+      }
+
+      if (i === 4 && s.cur === 4) {
+        const msg = phase === 'wait' ? 'Approve in Telegram!' : 'Awaiting approval!';
+        cx.font = '800 11.5px Nunito, sans-serif';
+        const bw = cx.measureText(msg).width + 20;
+        const bx = bp[0] - bw / 2;
+        const by = bp[1] - 110;
+        cx.fillStyle = '#e11d63';
+        cx.beginPath();
+        cx.roundRect(bx, by, bw, 22, 8);
+        cx.fill();
+        cx.fillStyle = '#ffffff';
+        cx.fillText(msg, bx + 10, by + 15);
+      }
+    });
+
+    // Calm slow-walking courier bear carrying glowing task parcel
+    const spot = (idx) => iso(POS[idx][0] + 0.75, POS[idx][1] + 1.45, 24);
+    const nextIdx = (s.cur + 1) % 7;
+    let p = spot(s.cur);
+    let mode = 0;
+    if (phase === 'walk') {
+      const u = Math.min(1, (T - ts) / WALK_DURATION);
+      const a = spot(s.cur);
+      const b = spot(nextIdx);
+      p = [a[0] + (b[0] - a[0]) * u, a[1] + (b[1] - a[1]) * u];
+      mode = 2;
+    }
+
+    drawBear(p[0] - 22, p[1] + Math.abs(Math.sin(t * 4.5)) * (mode ? -1.8 : 0), '#f59e0b', t, mode);
+
+    cx.fillStyle = STATIONS[s.cur].c;
+    cx.shadowColor = STATIONS[s.cur].c;
+    cx.shadowBlur = 12;
+    cx.beginPath();
+    cx.arc(p[0] - 2, p[1] - 10, 6.5, 0, Math.PI * 2);
+    cx.fill();
+    cx.shadowBlur = 0;
+  }
+
+  function tick(now) {
+    const rawDt = Math.min(0.1, (now - lastNow) / 1000);
+    lastNow = now;
+    const s = S();
+
+    if (!paused) {
+      T += rawDt * speed;
+      if (phase === 'work' && T - ts > WORK_DURATION) {
+        if (s.cur === 4 && sprintDaysLeft === 0) {
+          phase = 'wait';
+          ts = T;
+          $('#approveBtn').hidden = false;
+        } else {
+          phase = 'walk';
+          ts = T;
+        }
+      } else if (phase === 'wait' && $('#autoAppr').checked && T - ts > 4.5) {
+        approveNow();
+      } else if (phase === 'walk' && T - ts > WALK_DURATION) {
+        s.cur = (s.cur + 1) % 7;
+        if (s.cur === 0 && sprintDaysLeft > 0) {
+          sprintDayDone++;
+          sprintDaysLeft--;
+          if (sprintDaysLeft === 0) {
+            speed = 1;
+            $('#sprintBtn').textContent = 'Run 7-Day Sprint';
+            $('#sprintLabel').textContent = 'Normal pace';
+            showToast('7-Day Sprint complete! Reports & drafts updated.');
+          } else {
+            $('#sprintBtn').textContent = `Sprint running: day ${sprintDayDone + 1} of 7`;
+            $('#sprintLabel').textContent = `Sprint day ${sprintDayDone + 1}/7`;
+          }
+        }
+        beginStep(true);
+      }
+    }
+
+    const pr = s.sel === s.cur
+      ? (phase === 'work' ? Math.min(100, ((T - ts) / WORK_DURATION) * 100) : 100)
+      : (s.sel < s.cur ? 100 : 0);
+
+    $('#progBar').style.width = pr + '%';
+    const label = s.sel === s.cur
+      ? (phase === 'wait' ? 'Waiting for your approval' : phase === 'work' ? `Working: ${Math.round(pr)}%` : 'Handing off slowly…')
+      : (s.sel < s.cur ? 'Completed for this cycle' : 'Waiting for turn');
+    $('#progLabel').textContent = label;
+    $('#stepStatus').textContent = paused ? 'Paused' : label;
+
+    drawScene(now / 1000);
+    requestAnimationFrame(tick);
+  }
+
+  // Boot
+  renderCounters();
+  renderFeed();
+  renderQueue();
+  beginStep(true);
+  requestAnimationFrame(tick);
+})();
+</script>
+</body>
+</html>
