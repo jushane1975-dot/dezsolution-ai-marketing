@@ -424,9 +424,12 @@
   const BRANDS = {
     painting: {
       name: "JS House Painting Service",
+      wallTag: "EXTERIOR • INTERIOR • ROOFTOP",
+      accentColor: "#0F4C81",
       focus: "Exterior, interior & rooftop repainting, free estimates, and local leads.",
       pin: "https://www.jshousepainting.online — Free site inspection & repainting quote",
       leadsBase: 7,
+      boardNotes: ["FREE EST.", "GBP POST", "JAN 5 JOB", "ROOF COAT"],
       samples: {
         1: "Scout found 7 homeowners & subdivisions needing exterior wall and rooftop repainting + free estimate.",
         2: "Hook: Pagod na sa kupas o tuklap na pintura? Magpa-free repainting estimate na bago umulan.",
@@ -439,9 +442,12 @@
     },
     ghl: {
       name: "GHL VA Agency",
+      wallTag: "CRM • AUTOMATION • WORKFLOWS",
+      accentColor: "#9D174D",
       focus: "GoHighLevel CRM setup, automated follow-ups, pipeline cleanup, and VA support.",
       pin: "Book a free GHL pipeline & lead-follow-up audit • Fast VA onboarding",
       leadsBase: 6,
+      boardNotes: ["CRM AUDIT", "SMS FLOW", "PIPELINES", "ONBOARD"],
       samples: {
         1: "Scout spotted service businesses losing leads from slow manual follow-ups and messy pipelines.",
         2: "Hook: May leads ka pero walang nagpa-follow up agad? Ayusin natin ang GHL pipeline mo.",
@@ -454,9 +460,12 @@
     },
     glow: {
       name: "Glow & Style PH",
+      wallTag: "HOME • BEAUTY • STYLE FINDS",
+      accentColor: "#BE185D",
       focus: "Home & kitchen essentials, beauty/fashion picks, and affiliate storefront promos.",
       pin: "Shop featured Glow & Style PH picks via the link in the pinned comment",
       leadsBase: 12,
+      boardNotes: ["PIN LINK", "KITCHEN", "SKINCARE", "TIKTOK"],
       samples: {
         1: "Scout found trending kitchen organizers, daily skincare staples, and everyday wear angles.",
         2: "Hook: Maliit na upgrade sa kusina at daily routine na sulit gamitin araw-araw.",
@@ -469,9 +478,12 @@
     },
     playnest: {
       name: "PlayNest",
+      wallTag: "KIDS LEARNING • PRINTABLES",
+      accentColor: "#0284C7",
       focus: "Interactive kids learning app, printable activity bundles, and coloring pages.",
       pin: "Explore PlayNest interactive kids learning & printable activity bundle in pinned comment",
       leadsBase: 9,
+      boardNotes: ["COLORING", "BUNDLE", "KIDS APP", "PARENTS"],
       samples: {
         1: "Scout identified parents & teachers looking for screen-friendly learning + printable activities.",
         2: "Hook: Masayang learning at coloring time para sa mga kids—interactive at may printables pa.",
@@ -484,7 +496,6 @@
     }
   };
 
-  // Desk nameplate shows the role/task clearly like a mayor's wooden/acrylic desk plate
   const STATIONS = [
     { id: 1, key: "Research", deskPlate: "Lead & Market Research", agent: "Scout", role: "Finds local & niche leads, trends, and high-intent angles.", gx: 1, gy: 1 },
     { id: 2, key: "Script", deskPlate: "Hooks & Copywriter", agent: "Quill", role: "Writes hooks, captions, and short video/reel scripts.", gx: 3, gy: 1 },
@@ -495,7 +506,6 @@
     { id: 7, key: "Report", deskPlate: "Analytics & Weekly Report", agent: "Tally", role: "Tracks leads, engagement, and weekly sprint metrics.", gx: 1, gy: 3 }
   ];
 
-  // 7 seated bears working at their desks + 1 walking checker bear inspecting work
   const SEATED_BEARS = STATIONS.map((st, idx) => ({
     id: st.id,
     name: st.agent,
@@ -512,7 +522,6 @@
     checkingStation: 1
   };
 
-  // Waypoints around the office floor for the single checker bear
   const PATROL_POINTS = [
     { gx: 1.5, gy: 2.1, stationId: 1 },
     { gx: 3.5, gy: 2.1, stationId: 2 },
@@ -639,7 +648,7 @@
     state.counters.leads = b.leadsBase;
     syncCountersUI();
     loadInspector(state.selectedId);
-    setTicker(`Switched active brand to ${state.businessName}.`);
+    setTicker(`Switched active office wall to ${state.businessName}.`);
     pushFeed(`Active brand set to ${state.businessName}.`);
   }
 
@@ -718,7 +727,7 @@
 
   function isoToScreen(gx, gy, gz = 0) {
     const originX = canvas.width * 0.44;
-    const originY = 128;
+    const originY = 148;
     const tileW = 58;
     const tileH = 30;
     const x = originX + (gx - gy) * tileW;
@@ -769,7 +778,165 @@
     ctx.stroke();
   }
 
-  // Mayor-style wooden/acrylic desk nameplate placed right in front of each desk
+  // Draws rich office walling: right wall mounted brand sign + left wall cork bulletin board with announcements
+  function drawOfficeWallDecor() {
+    const brand = BRANDS[state.brandKey] || BRANDS.painting;
+
+    // 1. Subtle architectural paneling lines on both walls
+    ctx.save();
+    ctx.strokeStyle = "rgba(131,24,67,0.12)";
+    ctx.lineWidth = 1;
+    for (let i = 1; i < 7; i++) {
+      // Right back wall vertical panel seams
+      const rBot = isoToScreen(i, 0, 0);
+      const rTop = isoToScreen(i, 0, 88);
+      ctx.beginPath(); ctx.moveTo(rBot.x, rBot.y); ctx.lineTo(rTop.x, rTop.y); ctx.stroke();
+
+      // Left back wall vertical panel seams
+      const lBot = isoToScreen(0, i, 0);
+      const lTop = isoToScreen(0, i, 88);
+      ctx.beginPath(); ctx.moveTo(lBot.x, lBot.y); ctx.lineTo(lTop.x, lTop.y); ctx.stroke();
+    }
+    ctx.restore();
+
+    // 2. Baseboard trim
+    drawIsoBox(0, -0.05, 7, 0.05, 8, "#F8C8DC", "#E49AB7", "#D984A6");
+    drawIsoBox(-0.05, 0, 0.05, 7, 8, "#F8C8DC", "#D984A6", "#E49AB7");
+
+    // 3. RIGHT BACK WALL — Mounted Office Brand Sign (skewed directly onto the wall!)
+    const signCenter = isoToScreen(3.5, 0.02, 54);
+    ctx.save();
+    ctx.translate(signCenter.x, signCenter.y);
+    // Align with right wall slope (tileH / tileW = 30 / 58)
+    ctx.transform(1, 30 / 58, 0, 1, 0, 0);
+
+    const signW = 248;
+    const signH = 44;
+    // Shadow behind mounted wall sign
+    ctx.fillStyle = "rgba(59,16,32,0.16)";
+    ctx.beginPath();
+    ctx.roundRect(-signW / 2 + 3, -signH / 2 + 4, signW, signH, 7);
+    ctx.fill();
+
+    // Plaque body
+    ctx.fillStyle = "#FFFFFF";
+    ctx.strokeStyle = brand.accentColor;
+    ctx.lineWidth = 2.4;
+    ctx.beginPath();
+    ctx.roundRect(-signW / 2, -signH / 2, signW, signH, 7);
+    ctx.fill();
+    ctx.stroke();
+
+    // Top color accent bar
+    ctx.fillStyle = brand.accentColor;
+    ctx.beginPath();
+    ctx.roundRect(-signW / 2 + 1, -signH / 2 + 1, signW - 2, 7, [6, 6, 0, 0]);
+    ctx.fill();
+
+    // Active office name written directly on the wall sign
+    ctx.fillStyle = "#2E1019";
+    ctx.textAlign = "center";
+    ctx.textBaseline = "middle";
+    const nameLen = state.businessName.length;
+    const fontSize = nameLen > 22 ? 12.5 : (nameLen > 16 ? 14 : 16);
+    ctx.font = `800 ${fontSize}px Inter, system-ui, sans-serif`;
+    ctx.fillText(state.businessName, 0, 2);
+
+    // Subtitle on wall sign
+    ctx.fillStyle = brand.accentColor;
+    ctx.font = "700 8px Inter, system-ui, sans-serif";
+    ctx.fillText(brand.wallTag, 0, 15);
+    ctx.restore();
+
+    // 4. LEFT BACK WALL — Cork Bulletin Board with Announcements & Sticky Notes
+    const boardCenter = isoToScreen(0.02, 2.75, 48);
+    ctx.save();
+    ctx.translate(boardCenter.x, boardCenter.y);
+    // Align with left wall slope (-tileH / tileW)
+    ctx.transform(1, -30 / 58, 0, 1, 0, 0);
+
+    const bw = 138;
+    const bh = 58;
+    // Wood frame
+    ctx.fillStyle = "#7C3F21";
+    ctx.beginPath();
+    ctx.roundRect(-bw / 2 - 4, -bh / 2 - 4, bw + 8, bh + 8, 5);
+    ctx.fill();
+
+    // Cork surface
+    ctx.fillStyle = "#D9A97A";
+    ctx.fillRect(-bw / 2, -bh / 2, bw, bh);
+
+    // Header strip on bulletin board
+    ctx.fillStyle = "#FFFDF9";
+    ctx.fillRect(-44, -bh / 2 + 3, 88, 10);
+    ctx.fillStyle = "#4A1525";
+    ctx.font = "800 6.8px Inter, system-ui, sans-serif";
+    ctx.textAlign = "center";
+    ctx.textBaseline = "middle";
+    ctx.fillText("ANNOUNCEMENTS", 0, -bh / 2 + 8);
+
+    // 4 pinned sticky notes customized per active office
+    const noteSpecs = [
+      { x: -58, y: -12, col: "#FEF08A", pin: "#BE185D" },
+      { x: -20, y: -13, col: "#FBCFE8", pin: "#0F4C81" },
+      { x: 18, y: -11, col: "#BFDBFE", pin: "#15803D" },
+      { x: -38, y: 10, col: "#BBF7D0", pin: "#B45309" }
+    ];
+    noteSpecs.forEach((n, idx) => {
+      ctx.fillStyle = "rgba(0,0,0,0.14)";
+      ctx.fillRect(n.x + 1, n.y + 1, 34, 17);
+      ctx.fillStyle = n.col;
+      ctx.fillRect(n.x, n.y, 34, 17);
+      // Pin dot
+      ctx.fillStyle = n.pin;
+      ctx.beginPath();
+      ctx.arc(n.x + 17, n.y + 3, 2, 0, Math.PI * 2);
+      ctx.fill();
+      // Tiny text on sticky note
+      ctx.fillStyle = "#3B1020";
+      ctx.font = "700 5px Inter, system-ui, sans-serif";
+      ctx.textAlign = "center";
+      ctx.fillText(brand.boardNotes[idx] || "UPDATE", n.x + 17, n.y + 11);
+    });
+    ctx.restore();
+
+    // 5. LEFT BACK WALL — Round Office Wall Clock (next to bulletin board)
+    const clockPos = isoToScreen(0.02, 5.15, 58);
+    ctx.save();
+    ctx.translate(clockPos.x, clockPos.y);
+    ctx.transform(1, -30 / 58, 0, 1, 0, 0);
+    ctx.fillStyle = "#FFFFFF";
+    ctx.strokeStyle = "#831843";
+    ctx.lineWidth = 2.2;
+    ctx.beginPath();
+    ctx.arc(0, 0, 13, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.stroke();
+
+    const now = new Date();
+    const minAng = (now.getMinutes() / 60) * Math.PI * 2 - Math.PI / 2;
+    const hrAng = ((now.getHours() % 12) / 12) * Math.PI * 2 - Math.PI / 2;
+    ctx.strokeStyle = "#3B1020";
+    ctx.lineWidth = 1.6;
+    ctx.beginPath(); ctx.moveTo(0, 0); ctx.lineTo(Math.cos(hrAng) * 6, Math.sin(hrAng) * 6); ctx.stroke();
+    ctx.lineWidth = 1.1;
+    ctx.beginPath(); ctx.moveTo(0, 0); ctx.lineTo(Math.cos(minAng) * 9, Math.sin(minAng) * 9); ctx.stroke();
+    ctx.restore();
+
+    // 6. Corner Potted Office Plant (adds cozy real-office vibe)
+    const potPos = isoToScreen(0.55, 0.55, 0);
+    ctx.save();
+    drawIsoBox(0.32, 0.32, 0.42, 0.42, 16, "#E07A5F", "#B55D45", "#9C4B36");
+    ctx.fillStyle = "#16A34A";
+    ctx.beginPath(); ctx.arc(potPos.x - 6, potPos.y - 24, 8, 0, Math.PI * 2); ctx.fill();
+    ctx.fillStyle = "#15803D";
+    ctx.beginPath(); ctx.arc(potPos.x + 6, potPos.y - 26, 7.5, 0, Math.PI * 2); ctx.fill();
+    ctx.fillStyle = "#22C55E";
+    ctx.beginPath(); ctx.arc(potPos.x, potPos.y - 31, 8.5, 0, Math.PI * 2); ctx.fill();
+    ctx.restore();
+  }
+
   function drawDeskNameplate(st, isSelected, isActive) {
     const front = isoToScreen(st.gx + 0.52, st.gy + 0.88, 22);
     const text = `0${st.id} ${st.deskPlate}`;
@@ -782,19 +949,16 @@
     const x = front.x - plateW / 2;
     const y = front.y - plateH + 2;
 
-    // Shadow on desk
     ctx.fillStyle = "rgba(59, 16, 32, 0.22)";
     ctx.beginPath();
     ctx.roundRect(x + 2, y + 3, plateW, plateH, 3);
     ctx.fill();
 
-    // Wooden/berry stand base (mayor nameplate style)
     ctx.fillStyle = "#6D2E16";
     ctx.beginPath();
     ctx.roundRect(x - 1, y + plateH - 3, plateW + 2, 5, 2);
     ctx.fill();
 
-    // Acrylic / cream-rose plaque body
     ctx.beginPath();
     ctx.roundRect(x, y, plateW, plateH, 3);
     if (isSelected) {
@@ -811,37 +975,10 @@
     ctx.lineWidth = isSelected || isActive ? 1.7 : 1.3;
     ctx.stroke();
 
-    // Role title text on the nameplate
     ctx.fillStyle = isSelected ? "#FFFFFF" : "#3B1020";
     ctx.textAlign = "center";
     ctx.textBaseline = "middle";
     ctx.fillText(text, front.x, y + plateH / 2 + 0.5);
-    ctx.restore();
-  }
-
-  function drawWallSign() {
-    const p = isoToScreen(6.55, 0.35, 76);
-    const text = state.businessName;
-
-    ctx.save();
-    ctx.font = "800 12px Inter, system-ui, sans-serif";
-    const w = Math.max(150, ctx.measureText(text).width + 24);
-    const h = 28;
-    const x = Math.min(canvas.width - w - 12, p.x - w / 2);
-    const y = Math.max(12, p.y - h / 2);
-
-    ctx.beginPath();
-    ctx.roundRect(x, y, w, h, 8);
-    ctx.fillStyle = "#FFFFFF";
-    ctx.fill();
-    ctx.lineWidth = 1.6;
-    ctx.strokeStyle = "#DB2777";
-    ctx.stroke();
-
-    ctx.fillStyle = "#831843";
-    ctx.textAlign = "center";
-    ctx.textBaseline = "middle";
-    ctx.fillText(text, x + w / 2, y + h / 2 + 0.5);
     ctx.restore();
   }
 
@@ -850,32 +987,27 @@
     const isSelected = state.selectedId === bear.id;
 
     ctx.save();
-    // Chair base
     ctx.fillStyle = "#E899B9";
     ctx.beginPath();
     ctx.ellipse(pos.x, pos.y + 6, 9, 4.5, 0, 0, Math.PI * 2);
     ctx.fill();
 
-    // Ears
     ctx.fillStyle = "#8D4925";
     ctx.beginPath();
     ctx.arc(pos.x - 6.5, pos.y - 13, 4.2, 0, Math.PI * 2);
     ctx.arc(pos.x + 6.5, pos.y - 13, 4.2, 0, Math.PI * 2);
     ctx.fill();
 
-    // Seated body
     ctx.fillStyle = "#A45A32";
     ctx.beginPath();
     ctx.ellipse(pos.x, pos.y - 1, 8, 8.5, 0, 0, Math.PI * 2);
     ctx.fill();
 
-    // Head
     ctx.fillStyle = "#B4673D";
     ctx.beginPath();
     ctx.arc(pos.x, pos.y - 9, 8, 0, Math.PI * 2);
     ctx.fill();
 
-    // Muzzle & eyes
     ctx.fillStyle = "#FDE8D7";
     ctx.beginPath();
     ctx.ellipse(pos.x, pos.y - 7.2, 4, 2.8, 0, 0, Math.PI * 2);
@@ -901,33 +1033,28 @@
     const pos = isoToScreen(bear.gx, bear.gy, Math.max(0, Math.sin(bear.bob) * 2.5));
 
     ctx.save();
-    // Highlight ring around the single walking checker bear
     ctx.beginPath();
     ctx.ellipse(pos.x, pos.y + 8, 13, 6.5, 0, 0, Math.PI * 2);
     ctx.strokeStyle = "#BE185D";
     ctx.lineWidth = 1.6;
     ctx.stroke();
 
-    // Ears
     ctx.fillStyle = "#7C3A1B";
     ctx.beginPath();
     ctx.arc(pos.x - 7, pos.y - 15, 4.5, 0, Math.PI * 2);
     ctx.arc(pos.x + 7, pos.y - 15, 4.5, 0, Math.PI * 2);
     ctx.fill();
 
-    // Body
     ctx.fillStyle = "#9A5029";
     ctx.beginPath();
     ctx.ellipse(pos.x, pos.y - 2, 8.8, 10.5, 0, 0, Math.PI * 2);
     ctx.fill();
 
-    // Head
     ctx.fillStyle = "#B4673D";
     ctx.beginPath();
     ctx.arc(pos.x, pos.y - 10.5, 8.5, 0, Math.PI * 2);
     ctx.fill();
 
-    // Berry badge / clipboard accent on checker bear
     ctx.fillStyle = "#BE185D";
     ctx.beginPath();
     ctx.arc(pos.x + 6, pos.y - 2, 3.2, 0, Math.PI * 2);
@@ -949,6 +1076,7 @@
   function renderCanvas() {
     ctx.clearRect(0, 0, canvas.width, canvas.height);
 
+    // Floor
     const floorTop = isoToScreen(0, 0, 0);
     const floorRight = isoToScreen(7, 0, 0);
     const floorBottom = isoToScreen(7, 7, 0);
@@ -978,9 +1106,14 @@
       ctx.beginPath(); ctx.moveTo(c.x, c.y); ctx.lineTo(d.x, d.y); ctx.stroke();
     }
 
-    drawIsoBox(0, -0.25, 7, 0.25, 42, "#FFE4EE", "#F8C8DC", "#EFAEC8");
-    drawIsoBox(-0.25, 0, 0.25, 7, 42, "#FFE4EE", "#EFAEC8", "#F8C8DC");
+    // Taller back walls so the mounted brand sign & bulletin board stand out nicely
+    drawIsoBox(0, -0.22, 7, 0.22, 88, "#FFE4EE", "#FBE4EE", "#F4CEDE");
+    drawIsoBox(-0.22, 0, 0.22, 7, 88, "#FFE4EE", "#F4CEDE", "#FBE4EE");
 
+    // Decorate walls: mounted active brand name + bulletin board + clock + plant
+    drawOfficeWallDecor();
+
+    // 7 Workstations + mayor-style role desk nameplates
     for (const st of STATIONS) {
       const isSel = state.selectedId === st.id;
       const isAct = state.activeStep === st.id;
@@ -990,16 +1123,12 @@
       drawDeskNameplate(st, isSel, isAct);
     }
 
-    // 7 bears seated at their stations
     for (const bear of SEATED_BEARS) {
       bear.bob += 0.04;
       drawSeatedBear(bear);
     }
 
-    // Single walking bear checking everyone's work
     drawCheckerBear(CHECKER_BEAR);
-
-    drawWallSign();
   }
 
   let lastTs = performance.now();
@@ -1008,7 +1137,6 @@
     lastTs = ts;
 
     if (!state.paused) {
-      // Single checker bear walks smoothly from station to station checking work
       const fromPt = PATROL_POINTS[state.patrolIdx];
       const nextIdx = (state.patrolIdx + 1) % PATROL_POINTS.length;
       const toPt = PATROL_POINTS[nextIdx];
@@ -1148,7 +1276,7 @@
 
   applyBrand("painting");
   loadInspector(1);
-  pushFeed("Office initialized: 7 bears seated with role nameplates + 1 checker bear walking.");
+  pushFeed("Office ready: wall signage, bulletin board, 7 seated bears + 1 checker bear.");
   requestAnimationFrame(tick);
 })();
 </script>
