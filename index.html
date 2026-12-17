@@ -301,8 +301,6 @@
     margin-bottom:3px;
   }
   .row-actions{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
-  .ok-text{color:var(--ok);font-weight:700}
-  .warn-text{color:var(--warn);font-weight:700}
 </style>
 </head>
 <body>
@@ -318,7 +316,7 @@
     <span class="pill"><span class="dot" id="statusDot"></span><span id="statusText">Live</span></span>
     <span class="pill" id="sprintLabel">Sprint day 1/7</span>
     <button class="primary" id="sprintBtn">Run 7-Day Sprint</button>
-    <button id="pauseBtn">Pause Walk</button>
+    <button id="pauseBtn">Pause Check Walk</button>
     <button id="stepOnceBtn">Step Once</button>
   </div>
 </header>
@@ -326,7 +324,7 @@
 <div class="main-grid">
   <section class="card">
     <div class="canvas-toolbar">
-      <div class="canvas-hint">Click any workstation desk or bear to inspect role &amp; generate output</div>
+      <div class="canvas-hint">Seated bears work at desks • 1 lead bear walks around to check progress • Click any desk</div>
       <label class="pill" style="cursor:pointer">
         <input type="checkbox" id="autoApproveChk" checked />
         Auto-approve for demo
@@ -352,7 +350,7 @@
       </div>
 
       <div class="progress-row">
-        <span id="inspStatusText">Idle</span>
+        <span id="inspStatusText">Working at desk</span>
         <div class="bar"><i id="inspBar"></i></div>
         <span id="paceLabel" style="font-family:var(--mono);font-size:11px">Normal pace</span>
       </div>
@@ -486,14 +484,43 @@
     }
   };
 
+  // Desk nameplate shows the role/task clearly like a mayor's wooden/acrylic desk plate
   const STATIONS = [
-    { id: 1, key: "Research", deskName: "01 Research", agent: "Scout", role: "Finds local & niche leads, trends, and high-intent angles.", gx: 1, gy: 1 },
-    { id: 2, key: "Script", deskName: "02 Script", agent: "Quill", role: "Writes hooks, captions, and short video/reel scripts.", gx: 3, gy: 1 },
-    { id: 3, key: "Visuals", deskName: "03 Visuals", agent: "Pixel", role: "Designs clean graphics, before/after cards, and layout concepts.", gx: 5, gy: 1 },
-    { id: 4, key: "Video", deskName: "04 Video", agent: "Reel", role: "Plans short-form video scenes, pacing, and visual cues.", gx: 5, gy: 3 },
-    { id: 5, key: "Approval", deskName: "05 Approval", agent: "Gatekeeper", role: "Human-in-the-loop check before queuing any post.", gx: 4, gy: 5 },
-    { id: 6, key: "Publish", deskName: "06 Publish", agent: "Poster", role: "Schedules posts and keeps links in the pinned comment.", gx: 2, gy: 5 },
-    { id: 7, key: "Report", deskName: "07 Report", agent: "Tally", role: "Tracks leads, engagement, and weekly sprint metrics.", gx: 1, gy: 3 }
+    { id: 1, key: "Research", deskPlate: "Lead & Market Research", agent: "Scout", role: "Finds local & niche leads, trends, and high-intent angles.", gx: 1, gy: 1 },
+    { id: 2, key: "Script", deskPlate: "Hooks & Copywriter", agent: "Quill", role: "Writes hooks, captions, and short video/reel scripts.", gx: 3, gy: 1 },
+    { id: 3, key: "Visuals", deskPlate: "Visual & Layout Design", agent: "Pixel", role: "Designs clean graphics, before/after cards, and layout concepts.", gx: 5, gy: 1 },
+    { id: 4, key: "Video", deskPlate: "Short Video Director", agent: "Reel", role: "Plans short-form video scenes, pacing, and visual cues.", gx: 5, gy: 3 },
+    { id: 5, key: "Approval", deskPlate: "Human Approval Gate", agent: "Gatekeeper", role: "Human-in-the-loop check before queuing any post.", gx: 4, gy: 5 },
+    { id: 6, key: "Publish", deskPlate: "Scheduler & Publisher", agent: "Poster", role: "Schedules posts and keeps links in the pinned comment.", gx: 2, gy: 5 },
+    { id: 7, key: "Report", deskPlate: "Analytics & Weekly Report", agent: "Tally", role: "Tracks leads, engagement, and weekly sprint metrics.", gx: 1, gy: 3 }
+  ];
+
+  // 7 seated bears working at their desks + 1 walking checker bear inspecting work
+  const SEATED_BEARS = STATIONS.map((st, idx) => ({
+    id: st.id,
+    name: st.agent,
+    gx: st.gx + 0.52,
+    gy: st.gy + 0.32,
+    bob: idx * 0.9
+  }));
+
+  const CHECKER_BEAR = {
+    name: "Floor Lead (Checker)",
+    gx: 2.5,
+    gy: 2.6,
+    bob: 0,
+    checkingStation: 1
+  };
+
+  // Waypoints around the office floor for the single checker bear
+  const PATROL_POINTS = [
+    { gx: 1.5, gy: 2.1, stationId: 1 },
+    { gx: 3.5, gy: 2.1, stationId: 2 },
+    { gx: 4.4, gy: 2.2, stationId: 3 },
+    { gx: 4.3, gy: 4.1, stationId: 4 },
+    { gx: 3.3, gy: 4.4, stationId: 5 },
+    { gx: 1.8, gy: 4.3, stationId: 6 },
+    { gx: 1.7, gy: 2.7, stationId: 7 }
   ];
 
   const state = {
@@ -505,26 +532,16 @@
     paused: false,
     sprintActive: false,
     sprintDay: 1,
+    patrolIdx: 0,
+    patrolProgress: 0,
     counters: { leads: 7, drafts: 1, approved: 0, scheduled: 0, reports: 0 },
     feed: [],
     queue: [],
     drafts: {}
   };
 
-  const BEARS = STATIONS.map((st, idx) => ({
-    id: st.id,
-    name: st.agent,
-    homeStation: st.id,
-    targetStation: st.id,
-    gx: st.gx + (idx % 2 === 0 ? 0.35 : -0.35),
-    gy: st.gy + 0.55,
-    t: idx * 0.14,
-    bob: idx * 1.1
-  }));
-
   const canvas = document.getElementById("office");
   const ctx = canvas.getContext("2d");
-
   const $ = (id) => document.getElementById(id);
 
   function nowTime() {
@@ -589,7 +606,7 @@
   function loadInspector(stationId) {
     state.selectedId = stationId;
     const st = STATIONS.find(s => s.id === stationId) || STATIONS[0];
-    $("inspBadge").textContent = `Step 0${st.id} • ${st.key}`;
+    $("inspBadge").textContent = `Step 0${st.id} • ${st.deskPlate}`;
     $("inspAgent").textContent = st.agent;
     $("inspRole").textContent = st.role;
 
@@ -600,8 +617,8 @@
     $("draftBox").value = state.drafts[key];
 
     const isActive = state.activeStep === st.id;
-    $("inspStatusText").textContent = isActive ? "Working on task" : "Standby";
-    $("inspBar").style.width = isActive ? `${Math.round(state.stepProgress * 100)}%` : "20%";
+    $("inspStatusText").textContent = isActive ? "Working at desk" : "Seated & ready";
+    $("inspBar").style.width = isActive ? `${Math.round(state.stepProgress * 100)}%` : "25%";
   }
 
   function applyBrand(brandKey, customName) {
@@ -643,7 +660,7 @@
     if ($("autoApproveChk").checked) {
       queueCurrentItem(cur, draftText, true);
     } else {
-      pushFeed(`${cur.agent} prepared Step 0${cur.id} (${cur.key}) draft for ${state.businessName}.`);
+      pushFeed(`${cur.agent} (${cur.deskPlate}) prepared draft for ${state.businessName}.`);
     }
 
     syncCountersUI();
@@ -653,10 +670,8 @@
     state.stepProgress = 0.15;
 
     const nextSt = STATIONS.find(s => s.id === nextId);
-    const walker = BEARS.find(b => b.id === nextId) || BEARS[0];
-    walker.targetStation = nextId;
+    setTicker(`Checker bear reviewing ${nextSt.deskPlate} (${nextSt.agent}) for ${state.businessName}.`);
 
-    setTicker(`${nextSt.agent} started Step 0${nextSt.id} (${nextSt.key}) for ${state.businessName}.`);
     if (state.selectedId === cur.id || fromSprint) {
       loadInspector(nextId);
     } else {
@@ -683,7 +698,7 @@
     state.queue.unshift({
       brand: state.businessName,
       step: st.id,
-      station: st.key,
+      station: st.deskPlate,
       agent: st.agent,
       text,
       pin,
@@ -696,12 +711,11 @@
     syncCountersUI();
     renderQueue();
     if (!silent) {
-      pushFeed(`Approved & queued Step 0${st.id} (${st.key}) for ${state.businessName}.`);
-      setTicker(`Queued item from ${st.agent} (${st.key}) into Approved Queue.`);
+      pushFeed(`Approved & queued ${st.deskPlate} (${st.agent}) for ${state.businessName}.`);
+      setTicker(`Queued item from ${st.agent} (${st.deskPlate}) into Approved Queue.`);
     }
   }
 
-  // Isometric projection helper
   function isoToScreen(gx, gy, gz = 0) {
     const originX = canvas.width * 0.44;
     const originY = 128;
@@ -722,7 +736,6 @@
     const b11 = isoToScreen(gx + w, gy + d, 0);
     const b01 = isoToScreen(gx, gy + d, 0);
 
-    // Left face
     ctx.beginPath();
     ctx.moveTo(p01.x, p01.y);
     ctx.lineTo(p11.x, p11.y);
@@ -735,7 +748,6 @@
     ctx.lineWidth = 1;
     ctx.stroke();
 
-    // Right face
     ctx.beginPath();
     ctx.moveTo(p10.x, p10.y);
     ctx.lineTo(p11.x, p11.y);
@@ -746,7 +758,6 @@
     ctx.fill();
     ctx.stroke();
 
-    // Top face
     ctx.beginPath();
     ctx.moveTo(p00.x, p00.y);
     ctx.lineTo(p10.x, p10.y);
@@ -758,47 +769,57 @@
     ctx.stroke();
   }
 
-  function drawDeskLabel(st, isSelected, isActive) {
-    // Place label slightly above/forward of the desk so it stays crisp and unobstructed
-    const anchor = isoToScreen(st.gx + 0.5, st.gy + 0.5, 34);
-    const label = st.deskName;
+  // Mayor-style wooden/acrylic desk nameplate placed right in front of each desk
+  function drawDeskNameplate(st, isSelected, isActive) {
+    const front = isoToScreen(st.gx + 0.52, st.gy + 0.88, 22);
+    const text = `0${st.id} ${st.deskPlate}`;
 
     ctx.save();
-    ctx.font = "700 11px Inter, system-ui, sans-serif";
-    const textW = ctx.measureText(label).width;
-    const padX = 8;
-    const boxW = textW + padX * 2;
-    const boxH = 20;
-    const bx = anchor.x - boxW / 2;
-    const by = anchor.y - boxH;
+    ctx.font = "800 9.5px Inter, system-ui, sans-serif";
+    const textW = ctx.measureText(text).width;
+    const plateW = textW + 14;
+    const plateH = 17;
+    const x = front.x - plateW / 2;
+    const y = front.y - plateH + 2;
 
-    // Pill background (Light Rose & Berry Daylight)
+    // Shadow on desk
+    ctx.fillStyle = "rgba(59, 16, 32, 0.22)";
     ctx.beginPath();
-    ctx.roundRect(bx, by, boxW, boxH, 7);
+    ctx.roundRect(x + 2, y + 3, plateW, plateH, 3);
+    ctx.fill();
+
+    // Wooden/berry stand base (mayor nameplate style)
+    ctx.fillStyle = "#6D2E16";
+    ctx.beginPath();
+    ctx.roundRect(x - 1, y + plateH - 3, plateW + 2, 5, 2);
+    ctx.fill();
+
+    // Acrylic / cream-rose plaque body
+    ctx.beginPath();
+    ctx.roundRect(x, y, plateW, plateH, 3);
     if (isSelected) {
       ctx.fillStyle = "#BE185D";
-      ctx.strokeStyle = "#831843";
+      ctx.strokeStyle = "#FBCFE8";
     } else if (isActive) {
-      ctx.fillStyle = "#FCE7F3";
-      ctx.strokeStyle = "#DB2777";
+      ctx.fillStyle = "#FFF0F5";
+      ctx.strokeStyle = "#BE185D";
     } else {
-      ctx.fillStyle = "#FFFDFD";
-      ctx.strokeStyle = "#E5A9C0";
+      ctx.fillStyle = "#FFFDF9";
+      ctx.strokeStyle = "#8C4A27";
     }
     ctx.fill();
-    ctx.lineWidth = isSelected || isActive ? 1.6 : 1.1;
+    ctx.lineWidth = isSelected || isActive ? 1.7 : 1.3;
     ctx.stroke();
 
-    // Label text
-    ctx.fillStyle = isSelected ? "#FFFFFF" : "#4A1525";
+    // Role title text on the nameplate
+    ctx.fillStyle = isSelected ? "#FFFFFF" : "#3B1020";
     ctx.textAlign = "center";
     ctx.textBaseline = "middle";
-    ctx.fillText(label, anchor.x, by + boxH / 2 + 0.5);
+    ctx.fillText(text, front.x, y + plateH / 2 + 0.5);
     ctx.restore();
   }
 
   function drawWallSign() {
-    // Wall sign positioned cleanly on the upper-right back wall
     const p = isoToScreen(6.55, 0.35, 76);
     const text = state.businessName;
 
@@ -824,56 +845,51 @@
     ctx.restore();
   }
 
-  function drawBear(bear) {
-    const pos = isoToScreen(bear.gx, bear.gy, Math.max(0, Math.sin(bear.bob) * 2.5));
+  function drawSeatedBear(bear) {
+    const pos = isoToScreen(bear.gx, bear.gy, 10 + Math.max(0, Math.sin(bear.bob) * 1.2));
     const isSelected = state.selectedId === bear.id;
 
     ctx.save();
-    // Soft shadow
+    // Chair base
+    ctx.fillStyle = "#E899B9";
     ctx.beginPath();
-    ctx.ellipse(pos.x, pos.y + 8, 10, 5, 0, 0, Math.PI * 2);
-    ctx.fillStyle = "rgba(131,24,67,0.16)";
+    ctx.ellipse(pos.x, pos.y + 6, 9, 4.5, 0, 0, Math.PI * 2);
     ctx.fill();
 
     // Ears
     ctx.fillStyle = "#8D4925";
     ctx.beginPath();
-    ctx.arc(pos.x - 7, pos.y - 14, 4.5, 0, Math.PI * 2);
-    ctx.arc(pos.x + 7, pos.y - 14, 4.5, 0, Math.PI * 2);
+    ctx.arc(pos.x - 6.5, pos.y - 13, 4.2, 0, Math.PI * 2);
+    ctx.arc(pos.x + 6.5, pos.y - 13, 4.2, 0, Math.PI * 2);
     ctx.fill();
 
-    // Body
+    // Seated body
     ctx.fillStyle = "#A45A32";
     ctx.beginPath();
-    ctx.ellipse(pos.x, pos.y - 2, 8.5, 10, 0, 0, Math.PI * 2);
+    ctx.ellipse(pos.x, pos.y - 1, 8, 8.5, 0, 0, Math.PI * 2);
     ctx.fill();
 
     // Head
     ctx.fillStyle = "#B4673D";
     ctx.beginPath();
-    ctx.arc(pos.x, pos.y - 10, 8.5, 0, Math.PI * 2);
+    ctx.arc(pos.x, pos.y - 9, 8, 0, Math.PI * 2);
     ctx.fill();
 
-    // Muzzle
+    // Muzzle & eyes
     ctx.fillStyle = "#FDE8D7";
     ctx.beginPath();
-    ctx.ellipse(pos.x, pos.y - 8, 4.2, 3, 0, 0, Math.PI * 2);
+    ctx.ellipse(pos.x, pos.y - 7.2, 4, 2.8, 0, 0, Math.PI * 2);
     ctx.fill();
 
-    // Eyes & nose
     ctx.fillStyle = "#2E1019";
     ctx.beginPath();
-    ctx.arc(pos.x - 3, pos.y - 11.5, 1.3, 0, Math.PI * 2);
-    ctx.arc(pos.x + 3, pos.y - 11.5, 1.3, 0, Math.PI * 2);
-    ctx.fill();
-
-    ctx.beginPath();
-    ctx.arc(pos.x, pos.y - 8.5, 1.5, 0, Math.PI * 2);
+    ctx.arc(pos.x - 2.8, pos.y - 10.5, 1.2, 0, Math.PI * 2);
+    ctx.arc(pos.x + 2.8, pos.y - 10.5, 1.2, 0, Math.PI * 2);
     ctx.fill();
 
     if (isSelected) {
       ctx.beginPath();
-      ctx.arc(pos.x, pos.y - 9, 15, 0, Math.PI * 2);
+      ctx.arc(pos.x, pos.y - 8, 14, 0, Math.PI * 2);
       ctx.strokeStyle = "#BE185D";
       ctx.lineWidth = 2;
       ctx.stroke();
@@ -881,10 +897,58 @@
     ctx.restore();
   }
 
+  function drawCheckerBear(bear) {
+    const pos = isoToScreen(bear.gx, bear.gy, Math.max(0, Math.sin(bear.bob) * 2.5));
+
+    ctx.save();
+    // Highlight ring around the single walking checker bear
+    ctx.beginPath();
+    ctx.ellipse(pos.x, pos.y + 8, 13, 6.5, 0, 0, Math.PI * 2);
+    ctx.strokeStyle = "#BE185D";
+    ctx.lineWidth = 1.6;
+    ctx.stroke();
+
+    // Ears
+    ctx.fillStyle = "#7C3A1B";
+    ctx.beginPath();
+    ctx.arc(pos.x - 7, pos.y - 15, 4.5, 0, Math.PI * 2);
+    ctx.arc(pos.x + 7, pos.y - 15, 4.5, 0, Math.PI * 2);
+    ctx.fill();
+
+    // Body
+    ctx.fillStyle = "#9A5029";
+    ctx.beginPath();
+    ctx.ellipse(pos.x, pos.y - 2, 8.8, 10.5, 0, 0, Math.PI * 2);
+    ctx.fill();
+
+    // Head
+    ctx.fillStyle = "#B4673D";
+    ctx.beginPath();
+    ctx.arc(pos.x, pos.y - 10.5, 8.5, 0, Math.PI * 2);
+    ctx.fill();
+
+    // Berry badge / clipboard accent on checker bear
+    ctx.fillStyle = "#BE185D";
+    ctx.beginPath();
+    ctx.arc(pos.x + 6, pos.y - 2, 3.2, 0, Math.PI * 2);
+    ctx.fill();
+
+    ctx.fillStyle = "#FDE8D7";
+    ctx.beginPath();
+    ctx.ellipse(pos.x, pos.y - 8.5, 4.2, 3, 0, 0, Math.PI * 2);
+    ctx.fill();
+
+    ctx.fillStyle = "#2E1019";
+    ctx.beginPath();
+    ctx.arc(pos.x - 3, pos.y - 12, 1.3, 0, Math.PI * 2);
+    ctx.arc(pos.x + 3, pos.y - 12, 1.3, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.restore();
+  }
+
   function renderCanvas() {
     ctx.clearRect(0, 0, canvas.width, canvas.height);
 
-    // Light Rose & Berry Daylight floor
     const floorTop = isoToScreen(0, 0, 0);
     const floorRight = isoToScreen(7, 0, 0);
     const floorBottom = isoToScreen(7, 7, 0);
@@ -902,7 +966,6 @@
     ctx.lineWidth = 1.5;
     ctx.stroke();
 
-    // Subtle isometric grid lines
     ctx.strokeStyle = "rgba(190,24,93,0.09)";
     ctx.lineWidth = 1;
     for (let i = 1; i < 7; i++) {
@@ -915,25 +978,26 @@
       ctx.beginPath(); ctx.moveTo(c.x, c.y); ctx.lineTo(d.x, d.y); ctx.stroke();
     }
 
-    // Back walls
     drawIsoBox(0, -0.25, 7, 0.25, 42, "#FFE4EE", "#F8C8DC", "#EFAEC8");
     drawIsoBox(-0.25, 0, 0.25, 7, 42, "#FFE4EE", "#EFAEC8", "#F8C8DC");
 
-    // 7 Workstations + Desk Name Plates
     for (const st of STATIONS) {
       const isSel = state.selectedId === st.id;
       const isAct = state.activeStep === st.id;
       const topCol = isSel ? "#FBCFE8" : (isAct ? "#FCE7F3" : "#FFFFFF");
       drawIsoBox(st.gx, st.gy, 1.05, 0.85, 18, topCol, "#F4B8D0", "#E899B9");
-      // Mini monitor
-      drawIsoBox(st.gx + 0.35, st.gy + 0.15, 0.35, 0.16, 12, "#F9A8D4", "#DB2777", "#BE185D");
-      drawDeskLabel(st, isSel, isAct);
+      drawIsoBox(st.gx + 0.35, st.gy + 0.14, 0.35, 0.16, 12, "#F9A8D4", "#DB2777", "#BE185D");
+      drawDeskNameplate(st, isSel, isAct);
     }
 
-    // Bears (calm slow walk)
-    for (const bear of BEARS) {
-      drawBear(bear);
+    // 7 bears seated at their stations
+    for (const bear of SEATED_BEARS) {
+      bear.bob += 0.04;
+      drawSeatedBear(bear);
     }
+
+    // Single walking bear checking everyone's work
+    drawCheckerBear(CHECKER_BEAR);
 
     drawWallSign();
   }
@@ -944,15 +1008,24 @@
     lastTs = ts;
 
     if (!state.paused) {
-      // Calm slow walk around assigned station
-      for (const bear of BEARS) {
-        const st = STATIONS.find(s => s.id === bear.targetStation) || STATIONS[0];
-        bear.t += dt * 0.55;
-        bear.bob += dt * 2.2;
-        const targetX = st.gx + 0.5 + Math.cos(bear.t) * 0.42;
-        const targetY = st.gy + 0.95 + Math.sin(bear.t * 0.85) * 0.25;
-        bear.gx += (targetX - bear.gx) * Math.min(1, dt * 1.8);
-        bear.gy += (targetY - bear.gy) * Math.min(1, dt * 1.8);
+      // Single checker bear walks smoothly from station to station checking work
+      const fromPt = PATROL_POINTS[state.patrolIdx];
+      const nextIdx = (state.patrolIdx + 1) % PATROL_POINTS.length;
+      const toPt = PATROL_POINTS[nextIdx];
+
+      const walkSpeed = state.sprintActive ? 0.55 : 0.22;
+      state.patrolProgress += dt * walkSpeed;
+      CHECKER_BEAR.bob += dt * 5.5;
+
+      const tEase = Math.min(1, state.patrolProgress);
+      CHECKER_BEAR.gx = fromPt.gx + (toPt.gx - fromPt.gx) * tEase;
+      CHECKER_BEAR.gy = fromPt.gy + (toPt.gy - fromPt.gy) * tEase;
+
+      if (state.patrolProgress >= 1) {
+        state.patrolProgress = 0;
+        state.patrolIdx = nextIdx;
+        const checkedSt = STATIONS.find(s => s.id === toPt.stationId) || STATIONS[0];
+        setTicker(`Checker bear inspected ${checkedSt.deskPlate} (${checkedSt.agent}) for ${state.businessName}.`);
       }
 
       const speed = state.sprintActive ? 0.34 : 0.08;
@@ -970,7 +1043,6 @@
     requestAnimationFrame(tick);
   }
 
-  // Click canvas to select nearest station/bear
   canvas.addEventListener("click", (e) => {
     const rect = canvas.getBoundingClientRect();
     const scaleX = canvas.width / rect.width;
@@ -989,13 +1061,12 @@
       }
     }
     loadInspector(best.id);
-    setTicker(`Inspecting ${best.deskName} (${best.agent}) — ${best.role}`);
+    setTicker(`Inspecting ${best.deskPlate} (${best.agent}) — ${best.role}`);
   });
 
-  // UI Events
   $("pauseBtn").addEventListener("click", () => {
     state.paused = !state.paused;
-    $("pauseBtn").textContent = state.paused ? "Resume Walk" : "Pause Walk";
+    $("pauseBtn").textContent = state.paused ? "Resume Check Walk" : "Pause Check Walk";
     $("statusText").textContent = state.paused ? "Paused" : "Live";
     $("statusDot").classList.toggle("paused", state.paused);
   });
@@ -1007,7 +1078,7 @@
   $("sprintBtn").addEventListener("click", () => {
     state.sprintActive = !state.sprintActive;
     state.paused = false;
-    $("pauseBtn").textContent = "Pause Walk";
+    $("pauseBtn").textContent = "Pause Check Walk";
     $("statusText").textContent = "Live";
     $("statusDot").classList.remove("paused");
     $("sprintBtn").textContent = state.sprintActive ? "Stop Sprint" : "Run 7-Day Sprint";
@@ -1030,14 +1101,14 @@
     const fresh = `${getSampleDraft(st.id)} [${state.businessName} • v${Math.floor(Math.random() * 9) + 2}]`;
     $("draftBox").value = fresh;
     state.drafts[`${state.brandKey}_${st.id}`] = fresh;
-    pushFeed(`Regenerated ${st.deskName} (${st.agent}) draft for ${state.businessName}.`);
+    pushFeed(`Regenerated ${st.deskPlate} (${st.agent}) draft for ${state.businessName}.`);
   });
 
   $("reworkBtn").addEventListener("click", () => {
     const st = STATIONS.find(s => s.id === state.selectedId) || STATIONS[0];
     $("inspStatusText").textContent = "Sent back for revision";
-    pushFeed(`Sent ${st.deskName} (${st.agent}) draft back for human polish.`);
-    setTicker(`Draft on ${st.deskName} sent back for quick revision.`);
+    pushFeed(`Sent ${st.deskPlate} (${st.agent}) draft back for human polish.`);
+    setTicker(`Draft on ${st.deskPlate} sent back for quick revision.`);
   });
 
   document.querySelectorAll(".brand-grid button").forEach(btn => {
@@ -1057,7 +1128,7 @@
       setTicker("No approved items in queue yet to export.");
       return;
     }
-    const headers = ["Index", "Brand", "Step", "Station", "Agent", "Time", "Draft", "PinnedLink"];
+    const headers = ["Index", "Brand", "Step", "RolePlate", "Agent", "Time", "Draft", "PinnedLink"];
     const rows = state.queue.map((q, i) => [
       i + 1, q.brand, `0${q.step}`, q.station, q.agent, q.time, q.text, q.pin
     ]);
@@ -1075,10 +1146,9 @@
     pushFeed(`Exported ${state.queue.length} approved item(s) to CSV.`);
   });
 
-  // Init
   applyBrand("painting");
   loadInspector(1);
-  pushFeed("Office initialized with 7 named desks & 4 brands.");
+  pushFeed("Office initialized: 7 bears seated with role nameplates + 1 checker bear walking.");
   requestAnimationFrame(tick);
 })();
 </script>
